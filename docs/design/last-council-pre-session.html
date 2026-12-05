@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Council · Prepare papers</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191b1d;color:#f4f3ec;font:16px/1.45 system-ui,sans-serif}
+main{width:min(960px,100%);margin:auto;padding:20px} .review{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+label{display:grid;gap:4px;font-size:.86rem;color:#ddd9cd} select,button{font:inherit;color:inherit;background:#555956;border:1px solid #838984;padding:8px 10px}
+button:disabled{opacity:.57;cursor:default} button:not(:disabled){cursor:pointer} button:not(:disabled):hover,select:hover{background:#646a64}
+:focus-visible{outline:2px solid #eed39b;outline-offset:2px}.screen{background:#303331;border:2px solid #868b87;min-height:488px;padding:12px;display:grid;grid-template-rows:auto auto 1fr auto;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px} h1,h2,h3,p{margin:0}h1{font-size:1.04rem}h2{font-size:1.12rem}h3{font-size:.93rem;color:#f3d9a1}
+.tabs,footer{display:flex;gap:5px;flex-wrap:wrap}.split{display:grid;grid-template-columns:158px 1fr;gap:8px}.nav,.detail{display:grid;align-content:start;gap:6px}.nav button{text-align:left}
+.card{background:#282b29;border-top:1px solid #6f766e;padding:9px;display:grid;gap:4px}.choice-list{display:grid;grid-template-columns:minmax(150px,1fr) 1.4fr;gap:7px}.choice-list nav{display:grid;gap:4px}
+.selected,[aria-pressed=true]{border-color:#f3d9a1;background:#42483e}.note{color:#dfd7c3}.ok{color:#cae2b7}.warning{color:#ffdc95}.rows{display:grid;gap:3px}.rows div{display:flex;justify-content:space-between;gap:8px;padding:4px 7px;background:#383c37}
+dialog{background:#303331;color:inherit;border:2px solid #868b87;max-width:min(420px,92vw);padding:16px}dialog::backdrop{background:#000a}dialog p{margin:10px 0}
+#feedback{min-height:1.45em;color:#d9e7be;margin-top:8px}@media(max-width:600px){main{padding:9px}.split{grid-template-columns:106px 1fr}.choice-list{display:grid;grid-template-columns:1fr}button{padding:6px 7px;font-size:.84rem}}
+</style>
+<main>
+<div class="review">
+<label>Preview as<select id="viewer"><option value="house">House representative</option><option value="gm">Chancellor</option></select></label>
+<label>Houses in play<select id="count"><option>5</option><option selected>6</option><option>12</option><option>16</option></select></label>
+<label>Other volunteers<select id="volunteers"><option value="1">1</option><option value="3">3</option><option value="6">6</option></select></label>
+<label>Other players ready<select id="ready"><option value="yes">Yes</option><option value="no">One still choosing</option></select></label>
+<button id="sample" type="button">Fill sample choices</button>
+<button id="reset" type="button">Reset preview</button>
+</div>
+<section class="screen" id="screen" aria-label="Game screen"></section>
+<p id="feedback" aria-live="polite"></p>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const $=byId('screen'), dialog=byId('dialog');
+const names=['Harrowmere','Brackenholt','Morcant','Rooke','Tern','Marwick','Keld','Talvern','Ormont','Bellayne','Veyne','Avenor','Caldren','Durnholt','Selwyn','Wrenford'];
+const choices={
+  'House secret':[
+    ['Wheat in reserve','Your House has enough wheat for its own district and a surplus for 2–5 other Houses. The number is settled when play starts.'],
+    ['Imported grain','Mildew ruined most of your crop. Your warehouses hold imported wheat, but the seller still owns it until you pay the balance.'],
+    ['Grain already promised','Exporters paid in advance for most of your wheat. Selling any more would risk leaving your towns short.']],
+  'General secret':[
+    ['The Merchants’ Pledge','Several merchants have set aside money for a public project. Your family may choose which proposal they support.'],
+    ['The Gambling Room','Your family secretly owns an illegal gambling room. It brings in much of your income.'],
+    ['The Debt That Was Paid','Your family repaid a large loan. The lender’s records still show it as unpaid, but you have the signed receipt.']],
+  'Goals':[
+    ['Limit Crown powers','Get the Council to restrict how much power the next ruler can assume in an emergency.'],
+    ['Open the markets','Get the Council to end exclusive rights over a trade that other Houses need.'],
+    ['Protect the winter supply','Secure a Council agreement on how to keep towns supplied through winter.'],
+    ['Claim the Crown','Become the next ruler. Requires a place on the candidate slate.']]
+};
+let page, shown, own, submitted, slate, started;
+function reset(){
+  page='House secret'; shown=0; own={'House secret':null,'General secret':null,Goals:[],crown:null};
+  submitted=false;slate=null;started=false; render();
+}
+function el(tag,body,cls){
+ const node=document.createElement(tag); if(body!==undefined)node.textContent=body;if(cls)node.className=cls;return node;
+}
+function button(label,fn,disabled=false){const node=el('button',label);node.type='button';node.disabled=disabled;node.onclick=fn;return node;}
+function card(title,text,node){let box=el('article',undefined,'card');box.append(el('h3',title));if(text)box.append(el('p',text));if(node)box.append(node);return box;}
+function say(text){byId('feedback').textContent=text;}
+function getCount(){return Number(byId('count').value);}
+function slots(){const n=getCount();return n>=16?5:n>=12?4:n>=6?3:0;}
+function volunteers(){
+ const others=Math.min(getCount()-1,Number(byId('volunteers').value));
+ return [...(own.crown===true?[0]:[]),...Array.from({length:others},(_,i)=>i+1)];
+}
+function badGoal(){return slate!==null&&!slate.includes(0)&&own.Goals.includes(3);}
+function ready(){return own['House secret']!==null&&own['General secret']!==null&&own.Goals.length===2&&own.crown!==null&&!badGoal();}
+function allReady(){return submitted&&ready()&&byId('ready').value==='yes';}
+function selectSlot(text,next){page=next;shown=0;say(text);render();}
+function prompt(title,text,action){
+ dialog.replaceChildren(el('h2',title));dialog.firstChild.id='dialog-title';
+ dialog.append(el('p',text),button('Cancel',()=>dialog.close()),button(title,()=>{dialog.close();action();}));
+ dialog.showModal();
+}
+function candidateDraw(){
+ const v=volunteers(), pool=Array.from({length:getCount()},(_,i)=>i).filter(i=>!v.includes(i));
+ const sample=(values,n)=>{let bag=[...values],result=[];while(result.length<n)result.push(bag.splice(Math.floor(Math.random()*bag.length),1)[0]);return result};
+ slate=v.length>=slots()?sample(v,slots()):[...v,...sample(pool,slots()-v.length)];
+ say('Candidate slate set.');render();
+}
+function screenHeader(label, tabs){
+ const header=el('header');header.append(el('h1',label));$.append(header);
+ const bar=el('nav',undefined,'tabs');tabs.forEach(([text,disabled])=>bar.append(button(text,()=>{},disabled)));$.append(bar);
+}
+function details(label){
+ const frame=el('div',undefined,'split'), nav=el('nav',undefined,'nav'), detail=el('section',undefined,'detail');
+ label.forEach(([text,fn,active])=>{const b=button(text,fn);b.setAttribute('aria-pressed',String(active));nav.append(b);});
+ frame.append(nav,detail);$.append(frame);return detail;
+}
+function house(){
+ screenHeader('Character & houses',[['Character',false],['My house',true],['Other houses',false]]);
+ const pages=['House secret','General secret','Goals','Crown'];
+ const detail=details(pages.map(text=>[text,()=>selectSlot('',text),page===text]));
+ const footer=el('footer');
+ if(started){
+  detail.append(card('Papers issued','Read your final Secrets and Goals in My house. Other Houses’ secrets appear there if any were shared with you.'));
+ } else {
+  if(badGoal())detail.append(card('Choose a replacement goal','Claim the Crown requires candidacy. Select a different goal, then save.'));
+  if(page==='Crown'){
+   const picks=el('div',undefined,'tabs');
+   for(const [label,value] of [['Volunteer for the Crown',true],['Prefer not to run',false]]){
+    const pick=button(label,()=>{own.crown=value;submitted=false;render();},slate!==null);
+    pick.setAttribute('aria-pressed',String(own.crown===value));picks.append(pick);
+   }
+   detail.append(card('Crown preference','Volunteers are considered first. If places remain, the draw can select other Houses.',picks));
+   if(slate)detail.append(card('Candidate status',slate.includes(0)?'You are a crown candidate.':'You are a Council representative.'));
+  } else {
+   const columns=el('div',undefined,'choice-list'), options=el('nav'), entries=choices[page];
+   entries.forEach(([label],i)=>{
+    const selected=page==='Goals'?own.Goals.includes(i):own[page]===i;
+    options.append(button((selected?'✓ ':'')+label,()=>{shown=i;render();},false));
+   });
+   const [label,text]=entries[shown];const selected=page==='Goals'?own.Goals.includes(shown):own[page]===shown;
+   const control=button(selected?(page==='Goals'?'Remove goal':'Selected'):(page==='Goals'?'Choose goal':'Choose this secret'),()=>{
+    submitted=false;
+    if(page==='Goals'){if(selected)own.Goals=own.Goals.filter(i=>i!==shown);else own.Goals=[...own.Goals,shown];}
+    else own[page]=shown;
+    render();
+   },selected&&page!=='Goals'||page==='Goals'&&(!selected&&own.Goals.length===2||shown===3&&slate!==null&&!slate.includes(0)));
+   columns.append(options,card(label,text,control));detail.append(columns);
+  }
+  footer.append(button(submitted&&ready()?'Choices saved':'Save choices',()=>{submitted=true;say('Your choices are saved.');render();},!ready()||submitted));
+  if(!ready())footer.append(el('span',own.Goals.length+'/2 goals selected','note'));
+ }
+ $.append(footer);
+}
+function chancellor(){
+ screenHeader('Chronicle · Players',[['House & papers',true]]);
+ const detail=details([['House assignments',()=>selectSlot('','House assignments'),page==='House assignments'],['Paper readiness',()=>selectSlot('','Paper readiness'),page==='Paper readiness']]);
+ const n=getCount(), v=volunteers().length;
+ if(page==='House assignments'){
+  detail.append(card('House assignments','Use the existing House picker to assign each representative.'));
+ }
+ const roster=el('div',undefined,'rows');
+ names.slice(0,n).forEach((name,i)=>{
+  const row=el('div');const isReady=i===0?submitted&&ready():i!==n-1||byId('ready').value==='yes';
+  row.append(el('span','House '+name),el('span',isReady?'Ready':'Choosing papers',isReady?'ok':'warning'));
+  if(slate&&slate.includes(i))row.append(el('span','Crown candidate'));
+  roster.append(row);
+ });
+ detail.append(card(n+' Houses checked in',slots()?slots()+' crown places · '+v+' volunteers':'Six participating Houses plus the Chancellor are required.',roster));
+ if(slate)detail.append(card('Candidate slate',slate.map(i=>'House '+names[i]).join(', ')+'.'));
+ const footer=el('footer');
+ if(!slate)footer.append(button('Set candidate slate…',()=>prompt('Set candidate slate',v>slots()?'Draw '+slots()+' names from '+v+' volunteers.':v===slots()?'Seat all '+v+' volunteers.':'Seat '+v+' volunteers and draw '+(slots()-v)+' more from the other Houses.',candidateDraw),!slots()||!allReady()));
+ else footer.append(button(started?'Session active':'Start first session…',()=>prompt('Start first session','Issue the saved papers and draw who learns each secret.',()=>{started=true;say('Session 1 started. Papers issued.');render();}),started||!allReady()));
+ $.append(footer);
+}
+function render(){
+ $.replaceChildren();
+ if(byId('viewer').value==='house'){if(!['House secret','General secret','Goals','Crown'].includes(page))page='House secret';house();}
+ else{if(!['House assignments','Paper readiness'].includes(page))page='Paper readiness';chancellor();}
+}
+byId('viewer').onchange=render;
+byId('ready').onchange=render;
+for(const id of ['count','volunteers'])byId(id).onchange=()=>{slate=null;started=false;render();};
+byId('reset').onclick=()=>{say('');reset();};
+byId('sample').onclick=()=>{own={'House secret':0,'General secret':0,Goals:[0,1],crown:true};submitted=true;say('Sample choices saved for House Harrowmere.');render();};
+reset();
+</script>
+</html>

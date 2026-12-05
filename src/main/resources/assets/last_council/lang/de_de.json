@@ -1,0 +1,16 @@
+{
+  "painting.last_council.the_last_council.title": "Der letzte Rat",
+  "last_council.list.range": "%1$s–%2$s von %3$s",
+  "last_council.list.previous": "Zurück",
+  "last_council.list.next": "Weiter",
+  "key.last_council.ballot.open": "Aktuelle Abstimmung öffnen",
+  "message.last_council.ballot.open": "Ratsabstimmung offen: %1$s. Drücke %2$s oder nutze %3$s.",
+  "message.last_council.ballot.command": "Ratsabstimmung offen: %1$s. Nutze %2$s.",
+  "message.last_council.ballot.check": "Nutze %1$s, um nach einer aktuellen Abstimmung zu sehen.",
+  "key.last_council.proceedings.open": "Ratssitzung öffnen",
+  "last_council.motion.new_proposal": "Neuer Antrag",
+  "last_council.motion.sponsor_selected": "Ausgewählten Antrag unterstützen",
+  "last_council.motion.withdraw_selected": "Ausgewählten Antrag zurückziehen",
+  "last_council.treaty.create": "Neuen Vertrag erstellen",
+  "item.last_council.challenge_token": "Fehdezeichen"
+}
