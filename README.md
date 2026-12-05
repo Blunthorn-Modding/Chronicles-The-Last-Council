@@ -13,3 +13,5 @@ Fresh checkout: clone [Chronicle Core](https://github.com/Blunthorn-Modding/Chro
 Requires separately installed Core `io.github.chronicle:chronicle_core:0.3.4-split.1`; Core is not bundled. The dependency is intentionally pinned and upgrades require explicit compatibility verification. See [`docs/README.md`](docs/README.md) and [`docs/MIGRATION.md`](docs/MIGRATION.md).
 
 [Chronicle Core](https://github.com/Blunthorn-Modding/Chronicles) · [The Quiet Below](https://github.com/Blunthorn-Modding/Chronicles-The-Quite-Below) · [Journey](https://github.com/Blunthorn-Modding/Chronicles-Journey)
+
+[Contribution workflow](CONTRIBUTING.md): use pull requests into `main` and delete merged branches.
