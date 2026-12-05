@@ -1,0 +1,3 @@
+Chronicle's original code, documentation, models, textures and scenario content are licensed under the MIT License; see LICENSE.
+
+Chronicle Core is a separately installed dependency. Fabric API, Simple Voice Chat, SpiffyHUD, FancyMenu, Konkrete and Melody are separate mods and are not included in Chronicle mod JARs; their own licenses apply.
