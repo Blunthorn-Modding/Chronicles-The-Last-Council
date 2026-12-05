@@ -216,5 +216,18 @@
   "metadata_changes": [
     "src/main/resources/fabric.mod.json"
   ],
-  "history_backup": "../archive/migration-2026-12-05/chronicles-all-refs.bundle"
+  "history_backup": "../archive/migration-2026-12-05/chronicles-all-refs.bundle",
+  "auxiliary_source_files_sha256": {
+    "testing/acoustics/src/client/java/acoustics/ClientObservations.java": "5ede48bc142baf6f5287d95a3424ea4145e6d522715c7dedfe51e1402ca88da2",
+    "testing/acoustics/src/client/java/acoustics/FixtureClient.java": "4d2359faa919362ef9c591483c320693c01dc03a55afa2a0fcb7d97a5daf176c",
+    "testing/acoustics/src/client/java/acoustics/ListenerController.java": "e18d79bdb181daa10a12f42eaf38175bfcce137634b2e5dad38d43e5cb02fa3f",
+    "testing/acoustics/src/client/java/acoustics/LoopbackCapture.java": "4e2cb0c03273c9d1caccc83c05e4f771c77b26f9945a00192cf6c27619c8fac0",
+    "testing/acoustics/src/client/java/acoustics/mixin/LoopbackSoundMixin.java": "b06ca074b30be4cc3185ee023d426018c30d727df3f309bb87ec0d78099e8518",
+    "testing/acoustics/src/client/java/acoustics/mixin/SilentMicrophoneMixin.java": "b25d3db5c00559c291693f083916457dc2ae12d14309c54242a1618839aadcc0",
+    "testing/acoustics/src/client/resources/acoustics.client.mixins.json": "6716d0cc4c960f1df0a85c281824bce9b52df439f6f54952096954c28ff7bf9d",
+    "testing/acoustics/src/main/java/acoustics/FixtureServer.java": "b7e625840b4661e4a2b97e18c468c0bcbe9efeb693b97d123e93cd34b43d012d",
+    "testing/acoustics/src/main/java/acoustics/FixtureVoicePlugin.java": "5e6df271911e3ce45b1926f943fe139fb6a9ece1cdd6355ed79a6a20c25a97ae",
+    "testing/acoustics/src/main/java/acoustics/Guard.java": "0a0e93de3c48990625412513b16b3c4f048be76d2b268c43cdb2b36b65aca17e",
+    "testing/acoustics/src/main/resources/fabric.mod.json": "347634e5979eaeda7f36087b9e7eb1e38102409d98809fd5882d540ec7efcddc"
+  }
 }
