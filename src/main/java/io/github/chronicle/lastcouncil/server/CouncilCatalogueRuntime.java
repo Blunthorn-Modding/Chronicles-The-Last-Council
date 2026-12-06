@@ -13,7 +13,7 @@ public final class CouncilCatalogueRuntime {
     private static final int PAGE=6, PART=2048;
     private CouncilCatalogueRuntime() { }
     public static void register(){
-        GameSetupTools.register(new GameSetupTools.Tool("last_council:catalogue","Source catalogue","Inspect reusable Last Council source definitions.",
+        if(CouncilRuntime.active())GameSetupTools.register(new GameSetupTools.Tool("last_council:catalogue","Source catalogue","Inspect reusable Last Council source definitions.",
                 List.of(new GameSetupTools.Verb("open","Open source catalogue",GameSetupTools.Guard.READ_ONLY,false)),
                 source->new GameSetupTools.Status(0,List.of(new Fact("Content","House information, secret and goal templates, and knowledge rules.")),Map.of()),
                 (source,verb)->{var player=source.getPlayer();if(player==null)throw new IllegalStateException("Open the catalogue as a player.");return "Open Source catalogue from Game setup.";}));
