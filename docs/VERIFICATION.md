@@ -1,4 +1,16 @@
-# Repository split verification — 5 December 2026
+# Verification
+
+## Core 0.4.0 compatibility - 19 December 2026
+
+- Companion version `0.3.1-split.3` requires exactly Core `0.4.0` at build time and in Fabric runtime metadata. Core main includes the companion setup APIs used by Journey.
+- The full offline build passed with the checked-in dependency pins and no version overrides: 263 tests passed, with no failures or skips. Common/client compilation and remapped artifacts passed.
+- All three current companion jars started together on a real dedicated server with each scenario selected in turn. Each server saved and stopped cleanly, with the expected world identity and no unexpected errors or authentication-service failures. Online-mode authentication remained enabled.
+- Production Java class files are byte-for-byte identical to the earlier same-day Core 0.4.0 compatibility build. That review passed 1,200 Java tests with seven existing skips, including two explicit full-capacity ecology persistence checks. The scale checks were not repeated for this metadata/documentation update.
+- Source tracking, new documentation links and diff checks passed. To reproduce the build after staging Core main, run `powershell -NoProfile -ExecutionPolicy Bypass -File ./dev.ps1 -Task build -Offline` from this repository.
+
+Workspace evidence is in `../reports/core-040-companion-pins-2026-12-19/builds.json`, `runtime.json`, `class-comparison.json` and the matching logs. These are local evidence, not source dependencies. Native client UI, live multiplayer/voice and full Journey crossings were not repeated; the startup checks are not complete gameplay acceptance. No installed worlds or published binary releases were changed.
+
+## Historical repository split verification - 5 December 2026
 
 This verifies the repository/build split, not a new gameplay release.
 

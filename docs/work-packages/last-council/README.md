@@ -1,5 +1,11 @@
 # The Last Council work-package tree
 
+## Deferred ideas
+
+- **12 December 2026 — Chancellor countdown.** Let the Chancellor set a countdown visible at the top of every player's screen, for example to show how long until the next meeting or how much time remains to vote. The timer is informational by default. When it reaches zero, meetings and votes still require the Chancellor's action. Consider an optional Event trigger on expiry as a separate design decision.
+
+## Implementation history
+
 **24 November optional needs:** the first draw issues one House entry and one general secret per House in the new profile. It may add a private concern when both entries allow it and another House in the cast has a suitable offering. The source catalogue edits the pool and draw settings. Fresh profiles include the revised Selwyn and Wrenford, two goals by default and 20 optional needs. See [the implementation plan](OPTIONAL_NEEDS_IMPLEMENTATION_PLAN.md) and [the content](../../worldbuilding/last-council/OPTIONAL_NEEDS_CONTENT.md).
 
 **23 November worldbuilding review:** the editable [worldbuilding workbook](../../worldbuilding/last-council/README.md) proposes 16 distinct public House identities, five private alternatives each, 50 general secrets, 50 open-ended goals and 24 complications. The new [rough geography](../../worldbuilding/last-council/MAP.md) supplies an editable SVG and PNG for manual mapmaking. Each House receives one private entry, one general secret and a configurable number of different goals, default two; goals may repeat between Houses. An in-game goal-count setting is requested, not implemented. The [needs analysis](../../worldbuilding/last-council/NEEDS_AND_GOAL_COUNT.md) reopens the resource-demand question without adopting a needs system. Entries use short, plain English, with variable ranges and eligibility separate from player text. Implementation remains postponed and the beta defaults remain unchanged; goals are not scored tasks.
