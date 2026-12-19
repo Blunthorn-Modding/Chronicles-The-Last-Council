@@ -1,6 +1,17 @@
 # Verification
 
-## Core 0.4.0 compatibility - 19 December 2026
+## Current 0.4.0 release preparation - 19 December 2026
+
+- Full Java 21 offline build passed: **263 tests passed, 0 existing skips**, no failures or errors. Common/client compilation and the remapped production jar passed. Companion builds use their checked-in exact Core 0.4.0 pins, without version overrides.
+- The final Core/Council/Quiet Below/Journey jars started together on isolated online-mode dedicated servers with each of the three scenarios selected. Each saved and stopped cleanly, with the expected world identity and no unexpected errors or authentication-service failures.
+- Source tracking, documentation-link and diff checks passed. Prepared release artifacts preserve license/notice files and have SHA-256/SHA-512 checksums. The Modrinth package is manual upload preparation, not a publication receipt.
+
+The latest ordinary suites cover 1,200 passing tests with seven existing skips across all four mods. Earlier explicit ecology scale checks were not repeated for this UI/metadata release. Full native campaign gameplay, production-map balance and live group/voice acceptance remain outstanding. Back up saves/configuration before upgrades; Journey backups include all managed dimensions.
+
+Reproduce the normal build with `powershell -NoProfile -ExecutionPolicy Bypass -File ./dev.ps1 -Task build -Offline` after staging Core. Core staging uses `./dev.ps1 -Task publish -Offline`. Workspace evidence is in `../reports/core-040-modrinth-2026-12-19/`: exact expanded Gradle commands and jar hashes in `builds.json`, final server commands/logs in `runtime.json`, native render evidence in `native-latest.json`, and documentation-link results in `links-after.json`. Historical checks below remain dated records rather than claims about this release.
+
+
+## Earlier Core 0.4.0 compatibility check - 19 December 2026
 
 - Companion version `0.3.1-split.3` requires exactly Core `0.4.0` at build time and in Fabric runtime metadata. Core main includes the companion setup APIs used by Journey.
 - The full offline build passed with the checked-in dependency pins and no version overrides: 263 tests passed, with no failures or skips. Common/client compilation and remapped artifacts passed.
