@@ -16,7 +16,7 @@ final class ElectionClient {
         ClientPlayNetworking.registerGlobalReceiver(View.ID,(v,c)->c.client().execute(()->receive(v)));
         ClientPlayConnectionEvents.DISCONNECT.register((h,c)->{opening=null;pending=null;owner=null;child=null;view=null;abandoned.clear();invalid=false;});
         ClientTickEvents.END_CLIENT_TICK.register(c->{
-            if(owner!=null&&c.currentScreen!=owner&&c.currentScreen!=child){close();return;}
+            if(owner!=null&&!ownerVisible(c)&&c.currentScreen!=child){close();return;}
             if((opening!=null||pending!=null)&&++age>200){
                 if(opening!=null)abandoned.add(opening);opening=null;pending=null;pendingAction=null;invalid=true;
                 String message="Response delayed. Close and reopen before retrying.";
@@ -31,7 +31,8 @@ final class ElectionClient {
         if(next.opening()){
             if(abandoned.remove(next.request())){closeToken(next);return;}
             if(opening==null||!opening.equals(next.request())){closeToken(next);return;}
-            opening=null;if(client.currentScreen!=owner){closeToken(next);close();return;}view=next;owner.rebuildPreservingFocus();return;
+            opening=null;if(!ownerVisible(client)){closeToken(next);close();return;}view=next;
+            if(client.currentScreen==owner)owner.rebuildPreservingFocus();return;
         }
         if(view==null||owner==null||next.token()!=view.token())return;
         if(!next.request().equals(ElectionPayloads.NONE)&&!next.request().equals(pending))return;
@@ -45,6 +46,11 @@ final class ElectionClient {
         if(owner!=null&&client.currentScreen==owner){if(reply&&!next.message().isBlank())owner.message(next.message());owner.rebuildPreservingFocus();}
     }
     static View view(){return view;}
+    private static boolean ownerVisible(MinecraftClient client) {
+        return client.currentScreen==owner
+                || client.currentScreen instanceof io.github.chronicle.core.client.CountdownScreen countdown
+                && countdown.parentScreen()==owner;
+    }
     static boolean owns(CouncilScreen screen){return owner==screen;}
     static boolean busy(){return invalid||opening!=null||pending!=null;}
     static void send(Action action,String reason,int page){

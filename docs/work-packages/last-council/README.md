@@ -1,8 +1,9 @@
 # The Last Council work-package tree
 
-## Deferred ideas
+## Countdown
 
-- **12 December 2026 — Chancellor countdown.** Let the Chancellor set a countdown visible at the top of every player's screen, for example to show how long until the next meeting or how much time remains to vote. The timer is informational by default. When it reaches zero, meetings and votes still require the Chancellor's action. Consider an optional Event trigger on expiry as a separate design decision.
+- **12 December 2026 — Chancellor countdown (native implementation under review).** Let the Chancellor set a countdown visible at the top of every player's screen, for example to show how long until the next meeting or how much time remains to vote. The timer is informational by default. When it reaches zero, meetings and votes still require the Chancellor's action. Consider an optional Event trigger on expiry as a separate design decision.
+  [20 December UI proposal and Core interface check](CHANCELLOR_COUNTDOWN_UI.md).
 
 ## Implementation history
 

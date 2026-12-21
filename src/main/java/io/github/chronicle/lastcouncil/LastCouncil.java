@@ -25,6 +25,8 @@ public final class LastCouncil implements ModInitializer {
         io.github.chronicle.lastcouncil.network.ProceedingsPayloads.register();
         io.github.chronicle.lastcouncil.network.ElectionPayloads.register();
         CouncilRuntime.register();
+        io.github.chronicle.core.server.CountdownRuntime.allowManager(player ->
+                CouncilRuntime.active() && CouncilRuntime.isChancellor(player.getEntityWorld().getServer(), player.getUuid()));
         io.github.chronicle.lastcouncil.server.CouncilFixtures.register();
         io.github.chronicle.lastcouncil.server.CouncilCatalogueRuntime.register();
         io.github.chronicle.lastcouncil.server.CouncilContentEditorRuntime.register();

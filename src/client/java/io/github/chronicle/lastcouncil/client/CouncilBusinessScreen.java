@@ -1,6 +1,8 @@
 package io.github.chronicle.lastcouncil.client;
 import io.github.chronicle.lastcouncil.network.CouncilPayloads;
 import io.github.chronicle.lastcouncil.network.ProceedingsPayloads.*;
+import io.github.chronicle.core.client.CountdownClient;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import java.util.*;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.screen.Screen;
@@ -9,6 +11,7 @@ import net.minecraft.text.Text;
 public final class CouncilBusinessScreen extends CouncilScreen {
     private View view;
     private boolean invalidated,election;
+    private ButtonWidget countdownButton;
     private MotionDraftScreen retainedDraft;
     private UUID draftRequest;
     private final Map<UUID,Action> pending=new HashMap<>();
@@ -97,6 +100,13 @@ public final class CouncilBusinessScreen extends CouncilScreen {
     }
     @Override protected void init() {
         frame();
+        countdownButton=null;
+        if(view.mode()==Mode.PROCEEDINGS&&view.chancellor()) {
+            int timerWidth=panelWidth<380?76:94;
+            countdownButton=button(CountdownClient.buttonTitle().getString(),left+panelWidth-70-timerWidth,top+8,timerWidth,
+                    ()->CountdownClient.open(this,view.activeBallot()!=null&&!view.activeBallot().equals(CouncilPayloads.NONE)?"Vote closes":"Next meeting"));
+            countdownButton.active=CountdownClient.canManage();
+        }
         if(election&&!ElectionClient.owns(this))election=false;
         if(invalidated){body("The server could not update this view. Close and reopen it.\n\n"+feedback,left+12,top+36,panelWidth-24,panelHeight-68);return;}
         int x=left+10,y=top+32,h=panelHeight-62,w=panelWidth-20;
@@ -234,6 +244,10 @@ public final class CouncilBusinessScreen extends CouncilScreen {
     void refreshRealms(){send(view.mode()==Mode.PROCEEDINGS?Action.STATE:Action.MOTIONS,selected());}
     void discardDraft(MotionDraftScreen draft){if(retainedDraft==draft&&draftRequest==null)retainedDraft=null;}
     @Override public void tick() {
+        if(countdownButton!=null) {
+            countdownButton.setMessage(CountdownClient.buttonTitle());
+            countdownButton.active=CountdownClient.canManage();
+        }
         for(UUID id:new ArrayList<>(ages.keySet())) {
             int age=ages.get(id)+1;
             if(age>200) {
