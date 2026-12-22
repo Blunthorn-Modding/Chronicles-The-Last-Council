@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>The Last Council · Chancellor countdown</title>
+  <link rel="stylesheet" href="last-council-scenes.css">
+  <style>
+    body { padding: 18px; }
+    .review { max-width: 1260px; gap: 18px; }
+    .review h1 { font-size: 19px; margin: 0; }
+    .review select { min-width: 132px; }
+    .world { position: relative; max-width: 1260px; min-height: 740px; justify-content: center; padding: 54px 16px 24px; background: linear-gradient(#8295b5 0 52%, #566b35 53% 100%); }
+    .world::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: #10171525; }
+    .frame { position: relative; display: flex; flex-direction: column; width: min(960px,100%); height: 680px; padding: 16px 18px; border: 3px solid #111; outline: 2px solid #bcbcbc; box-shadow: inset 0 0 0 2px #686868, 2px 3px #353535; background: #303030; }
+    .frame .bar { padding: 0; margin: 0 0 10px; height: 40px; border: 0; gap: 8px; flex-wrap: nowrap; }
+    .frame .bar h2 { margin: 0; flex: 1; min-width: 0; font-size: 18px; color: white; text-shadow: 2px 2px #171717; }
+    .frame button, .dialog button { min-height: 34px; padding: 4px 8px; border: 2px solid #151515; box-shadow: inset 0 0 0 1px #999; background: linear-gradient(#7a7a7a,#696969); font-size: 16px; }
+    .frame button:hover:not(:disabled), .dialog button:hover:not(:disabled) { background: #858585; box-shadow: inset 0 0 0 2px #eee; }
+    .frame button:disabled, .dialog button:disabled { background: #363636; color: #999; box-shadow: inset 0 0 0 1px #4e4e4e; }
+    #timer-button { min-width: 152px; }
+    #timer-button.running { color: #ffdd9b; }
+    .columns { display: grid; grid-template-columns: 200px 210px minmax(0,1fr); gap: 10px; flex: 1; min-height: 0; }
+    .nav, .motions, .details { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .nav button, .motions button { width: 100%; }
+    .motions button { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .motions button.chosen { box-shadow: inset 0 0 0 2px #ddd; }
+    .spacer { flex: 1; }
+    .details article { padding: 8px; background: #383b3c; border-top: 1px solid #777; font-size: 17px; line-height: 1.25; }
+    .details article h3 { margin: 0 0 4px; color: #ffdf9a; font-size: 17px; }
+    .details article p { margin: 0; line-height: 1.25; }
+    .detail-actions { display: grid; gap: 5px; margin-bottom: 4px; }
+    .feedback { height: 16px; margin-top: 18px; font-size: 14px; color: #ffffa0; }
+    .compact-nav { display: none; }
+    .compact .frame { width: min(600px,100%); height: 440px; padding: 12px; }
+    .compact .frame .bar { height: 34px; }
+    .compact .frame .bar h2 { font-size: 15px; }
+    .compact #timer-button { min-width: 112px; }
+    .compact .columns { display: flex; flex-direction: column; }
+    .compact .nav { display: none; }
+    .compact .compact-nav { display: flex; gap: 4px; }
+    .compact .compact-nav button:first-child, .compact .compact-nav button:last-child { width: 32px; }
+    .compact .compact-nav button:nth-child(2) { flex: 1; }
+    .compact .motions button:not(.chosen) { display: none; }
+    .compact .details { flex: 1; overflow: auto; }
+    .compact .details article, .compact .details article h3 { font-size: 14px; }
+    .compact .frame button { font-size: 14px; min-height: 31px; }
+    .compact .feedback { margin-top: 8px; }
+    .hud { display: flex; flex-direction: column; gap: 4px; align-items: center; width: min(360px,75%); position: absolute; top: 13px; left: 50%; transform: translateX(-50%); font-size: 17px; color: white; text-shadow: 2px 2px #353535; }
+    .hud p { margin: 0; }
+    .hud-track { width: 100%; height: 9px; background: #30291f; border: 1px solid #32291b; box-shadow: 0 1px #0008; }
+    .hud-fill { height: 100%; width: 100%; background: #e6ba65; }
+    .pause-state { font-size: 12px; }
+    .shade { position: absolute; padding: 8px; z-index: 3; background: #0008; align-items: center; }
+    .dialog { position: relative; width: min(400px,100%); max-height: 100%; overflow: auto; padding: 18px; background: #303030; border: 3px solid #111; outline: 2px solid #bcbcbc; box-shadow: inset 0 0 0 2px #686868; }
+    .dialog h2 { font-size: 19px; color: #fff; margin: 0 0 14px; }
+    .dialog label { margin: 0 0 12px; font-size: 14px; }
+    .dialog input { font-size: 17px; height: 34px; padding: 5px 8px; background: #191919; }
+    .duration { display: flex; gap: 8px; }
+    .duration label { flex: 1; }
+    .duration input { width: 100%; }
+    .presets { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; margin: 0 0 14px; }
+    .presets button { font-size: 14px; }
+    .dialog .actions { margin: 12px 0 0; gap: 6px; }
+    .dialog .actions button { min-width: 85px; }
+    .active-timer { background: #383b3c; border-top: 1px solid #777; padding: 12px; margin-bottom: 14px; text-align: center; }
+    .active-timer output { display: block; font-size: 32px; color: #ffdf9a; margin: 8px 0; }
+    .active-timer p { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+    .hint { margin: 0; color: #bfbfbf; font-size: 13px; line-height: 1.5; }
+    #input-error { color: #ffbdad; min-height: 20px; margin-top: 4px; }
+    .player-scene { position: relative; width: 100%; min-height: 480px; }
+    .player-scene::after { content: '+'; position: absolute; top: 50%; left: 50%; color: #e5e5e5; text-shadow: 1px 1px #555; font-size: 24px; }
+    @media (max-width: 820px) {
+      body { padding: 10px; }
+      .world { min-height: 570px; padding: 65px 10px 18px; }
+      .frame { height: 440px; padding: 10px; }
+      .frame .bar h2 { font-size: 14px; }
+      .frame .bar button { padding: 4px; font-size: 14px; }
+      #timer-button { min-width: 104px; }
+      .columns { display: flex; flex-direction: column; }
+      .nav { display: none; }
+      .compact-nav { display: flex; gap: 4px; }
+      .compact-nav button:nth-child(2) { flex: 1; }
+      .motions button:not(.chosen) { display: none; }
+      .details { flex: 1; overflow: auto; }
+      .details article, .details article h3 { font-size: 14px; }
+      .frame button { font-size: 14px; min-height: 28px; }
+      .feedback { margin-top: 6px; font-size: 12px; }
+    }
+    @media (max-width: 430px) {
+      .frame .bar h2 { font-size: 12px; }
+      .frame .bar button { font-size: 12px; }
+      #timer-button { min-width: 80px; }
+      .frame .bar { gap: 4px; }
+      .hud { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="review" aria-label="Mockup controls">
+    <div><h1>Chancellor countdown</h1><p>Interactive design preview. Use Countdown in the proceedings header.</p></div>
+    <label>Meeting<select id="meeting"><option value="between">Between meetings</option><option value="discussion" selected>Discussion</option><option value="ballot">Vote open</option></select></label>
+    <label>View<select id="view"><option value="wide">Chancellor</option><option value="compact">Compact Chancellor</option><option value="player">Player HUD</option></select></label>
+    <label style="display:flex;align-items:center"><input type="checkbox" id="paused"> Pause play</label>
+    <button id="advance" type="button">Advance 1 min</button>
+    <button id="reset" type="button">Reset preview</button>
+  </aside>
+  <main class="world" id="world">
+    <section class="hud" id="hud" aria-label="Countdown visible to players" hidden>
+      <p id="hud-text"></p>
+      <div class="hud-track"><div class="hud-fill" id="hud-fill"></div></div>
+      <span class="pause-state" id="hud-paused" hidden>Paused</span>
+    </section>
+    <section class="frame" id="screen" aria-label="Council proceedings">
+      <header class="bar">
+        <h2>Council proceedings</h2>
+        <button id="timer-button" type="button">Countdown</button>
+        <button id="close-screen" type="button">Close</button>
+      </header>
+      <div class="columns">
+        <nav class="nav" aria-label="Existing proceedings actions">
+          <button type="button" data-action="call">Call meeting</button>
+          <button type="button" id="phase" data-action="phase">Recess</button>
+          <button type="button">Prepare motion...</button>
+          <button type="button" data-action="motions">Motions</button>
+          <button type="button" id="ballot-history" data-action="ballot">Ballot history</button>
+          <button type="button">Allow visit...</button>
+          <button type="button" data-action="election">Election</button>
+          <div class="spacer"></div>
+          <button type="button" id="regency">Regency vote...</button>
+          <button type="button" data-action="finish" id="finish">Close meeting</button>
+        </nav>
+        <div class="compact-nav" aria-label="Compact proceedings actions">
+          <button type="button" id="previous-action">&lt;</button>
+          <button type="button" id="current-action"></button>
+          <button type="button" id="next-action">&gt;</button>
+        </div>
+        <div class="motions" aria-label="Motion list">
+          <button type="button" id="motion-a" class="chosen">Northern road</button>
+          <button type="button" id="motion-b">Guard funding</button>
+        </div>
+        <div class="details">
+          <div id="detail-cards"></div>
+          <div class="spacer"></div>
+          <div class="detail-actions">
+            <button type="button" id="primary-action">Open vote</button>
+            <button type="button" id="secondary-action">Defer...</button>
+          </div>
+        </div>
+      </div>
+      <div class="feedback" id="feedback" role="status"></div>
+    </section>
+    <section class="player-scene" id="player-scene" aria-label="Player view" hidden></section>
+    <div class="shade" id="overlay" hidden>
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <h2 id="dialog-title">Countdown</h2>
+        <div id="active-controls" hidden>
+          <div class="active-timer"><p id="active-label"></p><output id="active-time"></output><p id="active-status"></p></div>
+          <div class="actions">
+            <button type="button" id="stop">Stop countdown</button>
+            <button type="button" id="replace">Set new countdown</button>
+          </div>
+          <button type="button" id="return-to-screen" style="width:100%;margin-top:6px">Close</button>
+        </div>
+        <form id="new-countdown" hidden>
+          <label>Label<input id="label" maxlength="64" placeholder="Countdown" autocomplete="off"></label>
+          <div class="duration">
+            <label>Minutes<input id="minutes" type="number" min="0" max="999" step="1" required value="5"></label>
+            <label>Seconds<input id="seconds" type="number" min="0" max="59" step="1" required value="0"></label>
+          </div>
+          <div class="presets" aria-label="Duration presets">
+            <button type="button" data-minutes="1">1 min</button><button type="button" data-minutes="2">2 min</button><button type="button" data-minutes="5">5 min</button><button type="button" data-minutes="10">10 min</button>
+          </div>
+          <p class="hint" id="start-hint">Visible to all players during play.</p>
+          <p id="input-error" role="alert"></p>
+          <div class="actions">
+            <button type="button" id="cancel">Cancel</button>
+            <button type="submit" id="start">Start countdown</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
+    let timer = null;
+    let formMode = 'new';
+    let scene = 'motion';
+    let selectedMotion = 'Northern road';
+    let compactAction = 0;
+    let clock = performance.now();
+    let lastFocus;
+
+    function format(seconds) {
+      const whole = Math.max(0, Math.ceil(seconds));
+      return String(Math.floor(whole / 60)).padStart(2, '0') + ':' + String(whole % 60).padStart(2, '0');
+    }
+
+    function updateClock() {
+      const now = performance.now();
+      if (timer && timer.remaining > 0 && !$('paused').checked) {
+        timer.remaining = Math.max(0, timer.remaining - (now - clock) / 1000);
+        if (timer.remaining === 0) {
+          timer.finishedAt = now;
+          $('feedback').textContent = 'Countdown ended.';
+        }
+      }
+      clock = now;
+      renderTimer();
+    }
+
+    function renderTimer() {
+      const running = timer && timer.remaining > 0;
+      const text = timer ? format(timer.remaining) : '';
+      $('timer-button').textContent = running ? 'Timer ' + text : 'Countdown';
+      $('timer-button').classList.toggle('running', !!running);
+      const justFinished = timer && timer.finishedAt && performance.now() - timer.finishedAt < 5000;
+      $('hud').hidden = !running && !justFinished;
+      if (timer) {
+        $('hud-text').textContent = timer.label + '  ' + text;
+        $('hud-fill').style.width = (timer.remaining / timer.duration * 100) + '%';
+        $('hud-paused').hidden = !$('paused').checked || !running;
+        $('active-label').textContent = timer.label;
+        $('active-time').textContent = text;
+        $('active-status').textContent = running ? ($('paused').checked ? 'Paused' : '') : 'Finished';
+        $('stop').textContent = running ? 'Stop countdown' : 'Dismiss';
+      }
+      $('advance').disabled = !running || $('paused').checked;
+    }
+
+    function card(heading, value) {
+      const article = document.createElement('article');
+      const h3 = document.createElement('h3');
+      const p = document.createElement('p');
+      h3.textContent = heading;
+      p.textContent = value;
+      article.append(h3, p);
+      return article;
+    }
+
+    function renderProceedings() {
+      const phase = $('meeting').value;
+      const active = phase === 'ballot';
+      $('phase').textContent = phase === 'between' ? 'Open meeting' : 'Recess';
+      $('phase').disabled = active;
+      $('ballot-history').textContent = active ? 'View ballot' : 'Ballot history';
+      $('regency').disabled = active || phase === 'between';
+      $('finish').disabled = active || phase === 'between';
+      $('motion-a').classList.toggle('chosen', selectedMotion === 'Northern road');
+      $('motion-b').classList.toggle('chosen', selectedMotion === 'Guard funding');
+      const cards = $('detail-cards');
+      cards.replaceChildren();
+      if (scene === 'election') {
+        cards.append(card('Election', 'Three remaining candidates.'), card('Remaining candidates', 'House Haromir, House Morcant, House Veyne'));
+      } else {
+        cards.append(card('Question', selectedMotion), card('Proposal', selectedMotion === 'Northern road' ? 'Repair the road between the capital and the northern provinces.' : 'Fund the Crown guard for the coming year.'));
+        if (active) cards.append(card('Vote progress', '3 of 6 votes submitted'));
+        else cards.append(card('Status', phase === 'between' ? 'On agenda' : 'Discussion'));
+      }
+      $('primary-action').textContent = active ? 'Close ballot...' : 'Open vote';
+      $('secondary-action').textContent = active ? 'Void ballot...' : 'Defer...';
+      $('primary-action').disabled = !active && phase === 'between';
+      $('secondary-action').disabled = phase === 'between';
+      const nav = [...document.querySelectorAll('.nav button')];
+      $('current-action').textContent = nav[compactAction].textContent;
+      $('current-action').disabled = nav[compactAction].disabled;
+      $('previous-action').disabled = compactAction === 0;
+      $('next-action').disabled = compactAction === nav.length - 1;
+    }
+
+    function openTimer() {
+      updateClock();
+      if ($('overlay').hidden) lastFocus = document.activeElement;
+      $('overlay').hidden = false;
+      if (timer) {
+        $('dialog-title').textContent = 'Countdown';
+        $('active-controls').hidden = false;
+        $('new-countdown').hidden = true;
+        $('return-to-screen').focus();
+      } else showForm('new');
+    }
+
+    function showForm(mode) {
+      formMode = mode;
+      $('active-controls').hidden = true;
+      $('new-countdown').hidden = false;
+      $('dialog-title').textContent = mode === 'replace' ? 'Set new countdown' : 'Start countdown';
+      $('label').value = $('meeting').value === 'ballot' ? 'Vote closes' : 'Next meeting';
+      $('minutes').value = '5';
+      $('seconds').value = '0';
+      $('start').textContent = mode === 'replace' ? 'Replace countdown' : 'Start countdown';
+      $('start-hint').textContent = mode === 'replace' ? 'This replaces the current public countdown.' : 'Visible to all players during play.';
+      $('input-error').textContent = '';
+      $('label').focus();
+      $('label').select();
+    }
+
+    function closeDialog() {
+      $('overlay').hidden = true;
+      if (lastFocus && !$('screen').hidden) lastFocus.focus();
+    }
+
+    function changeView() {
+      const player = $('view').value === 'player';
+      $('world').classList.toggle('compact', $('view').value === 'compact');
+      $('screen').hidden = player;
+      $('player-scene').hidden = !player;
+      closeDialog();
+      renderTimer();
+    }
+
+    $('timer-button').addEventListener('click', openTimer);
+    $('close-screen').addEventListener('click', () => { $('view').value = 'player'; changeView(); });
+    $('view').addEventListener('change', changeView);
+    $('meeting').addEventListener('change', () => { scene = 'motion'; renderProceedings(); });
+    $('paused').addEventListener('change', () => { clock = performance.now(); renderTimer(); });
+    $('advance').addEventListener('click', () => { clock -= 60000; updateClock(); });
+    $('return-to-screen').addEventListener('click', closeDialog);
+    $('cancel').addEventListener('click', () => { if (formMode === 'replace' && timer) openTimer(); else closeDialog(); });
+    $('replace').addEventListener('click', () => showForm('replace'));
+    $('stop').addEventListener('click', () => {
+      timer = null;
+      $('feedback').textContent = 'Countdown cleared.';
+      closeDialog();
+      renderTimer();
+    });
+    for (const preset of document.querySelectorAll('[data-minutes]')) preset.addEventListener('click', () => {
+      $('minutes').value = preset.dataset.minutes;
+      $('seconds').value = '0';
+    });
+    $('new-countdown').addEventListener('submit', event => {
+      event.preventDefault();
+      const minutes = Number($('minutes').value);
+      const seconds = Number($('seconds').value);
+      const duration = minutes * 60 + seconds;
+      if (!Number.isInteger(minutes) || minutes < 0 || !Number.isInteger(seconds) || seconds < 0 || seconds > 59 || duration <= 0) {
+        $('input-error').textContent = 'Enter a duration greater than zero.';
+        return;
+      }
+      timer = {label: $('label').value.trim() || 'Countdown', duration, remaining: duration};
+      clock = performance.now();
+      $('feedback').textContent = $('paused').checked ? 'Countdown set. Play is paused.' : 'Countdown started.';
+      closeDialog();
+      renderTimer();
+    });
+    $('motion-a').addEventListener('click', () => { scene = 'motion'; selectedMotion = 'Northern road'; renderProceedings(); });
+    $('motion-b').addEventListener('click', () => { scene = 'motion'; selectedMotion = 'Guard funding'; renderProceedings(); });
+    document.querySelector('[data-action="election"]').addEventListener('click', () => { scene = 'election'; renderProceedings(); });
+    document.querySelector('[data-action="motions"]').addEventListener('click', () => { scene = 'motion'; renderProceedings(); });
+    $('previous-action').addEventListener('click', () => { compactAction--; renderProceedings(); });
+    $('next-action').addEventListener('click', () => { compactAction++; renderProceedings(); });
+    $('current-action').addEventListener('click', () => document.querySelectorAll('.nav button')[compactAction].click());
+    $('reset').addEventListener('click', () => {
+      timer = null;
+      scene = 'motion';
+      selectedMotion = 'Northern road';
+      compactAction = 0;
+      $('meeting').value = 'discussion';
+      $('view').value = 'wide';
+      $('paused').checked = false;
+      $('feedback').textContent = '';
+      changeView();
+      renderProceedings();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !$('overlay').hidden) closeDialog();
+    });
+    renderProceedings();
+    renderTimer();
+    setInterval(updateClock, 100);
+  </script>
+</body>
+</html>

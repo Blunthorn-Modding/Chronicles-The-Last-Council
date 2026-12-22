@@ -118,6 +118,10 @@ class BanquetTransitionsTest {
         s = advance(s, 2, Set.of(actor));
         assertEquals(Stage.CRITICAL, s.illnesses().get(actor).stage());
         assertSame(s, advance(s, 100, Set.of(actor)));
+        var returned = clearFatalIllness(s, actor);
+        assertFalse(returned.illnesses().containsKey(actor));
+        assertFalse(returned.eliminated().contains(actor));
+        assertSame(returned, clearFatalIllness(returned, actor));
         s = eliminate(s, actor);
         assertTrue(s.eliminated().contains(actor));
         assertFalse(s.illnesses().containsKey(actor));

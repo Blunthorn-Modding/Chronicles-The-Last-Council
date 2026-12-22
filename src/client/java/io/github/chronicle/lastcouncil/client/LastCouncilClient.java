@@ -39,7 +39,9 @@ public final class LastCouncilClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->{active=false;chancellor=false;preparation=false;});
         ClientPlayNetworking.registerGlobalReceiver(io.github.chronicle.core.network.CampaignReplayPayload.ID,
                 (replay, context) -> context.client().execute(() -> {
-                    if (context.client().currentScreen instanceof CouncilScreen) context.client().setScreen(null);
+                    if (context.client().currentScreen instanceof CouncilScreen
+                            || context.client().currentScreen instanceof io.github.chronicle.core.client.CountdownScreen)
+                        context.client().setScreen(null);
                 }));
         ClientPlayNetworking.registerGlobalReceiver(CouncilPayloads.Capability.ID,(view,context)->context.client().execute(()->{active=view.active();chancellor=view.chancellor();preparation=view.preparation();}));
         ClientPlayNetworking.registerGlobalReceiver(PreparationPayloads.View.ID,(view,context)->context.client().execute(()->{
@@ -60,6 +62,7 @@ public final class LastCouncilClient implements ClientModInitializer {
             ConflictNativeProbe.proceedings(view);CouncilBallotsSmoke.view(view);CouncilSuccessionSmoke.view(view);var client=context.client();
             if(view.opening()){if(view.mode()==ProceedingsPayloads.Mode.PROCEEDINGS)ProceedingsAccess.openResponse(view,client);else client.setScreen(new CouncilBusinessScreen(view,null));}
             else if(client.currentScreen instanceof CouncilBusinessScreen screen)screen.accept(view);
+            else if(client.currentScreen instanceof io.github.chronicle.core.client.CountdownScreen countdown&&countdown.parentScreen() instanceof CouncilBusinessScreen screen)screen.accept(view);
             else if(client.currentScreen instanceof MotionDraftScreen draft&&draft.ownerBusiness()!=null)draft.ownerBusiness().accept(view);
         }));
         ClientPlayNetworking.registerGlobalReceiver(ProceedingsPayloads.Vote.ID,(view,context)->context.client().execute(()->{
@@ -75,6 +78,7 @@ public final class LastCouncilClient implements ClientModInitializer {
             CouncilSmoke.notice(notice);CouncilBallotsSmoke.notice(notice);CouncilSuccessionSmoke.notice(notice);if(context.client().currentScreen instanceof PersonalScreen screen)screen.notice(notice);
             else if(context.client().currentScreen instanceof HouseSetupScreen screen)screen.notice(notice);
             else if(context.client().currentScreen instanceof CouncilBusinessScreen screen)screen.notice(notice);
+            else if(context.client().currentScreen instanceof io.github.chronicle.core.client.CountdownScreen countdown&&countdown.parentScreen() instanceof CouncilBusinessScreen screen)screen.notice(notice);
             else if(context.client().currentScreen instanceof MotionDraftScreen draft&&draft.ownerBusiness()!=null)draft.ownerBusiness().notice(notice);
             else if(context.client().currentScreen instanceof BallotScreen screen)screen.notice(notice);
         }));

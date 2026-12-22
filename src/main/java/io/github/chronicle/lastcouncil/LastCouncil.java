@@ -1,6 +1,10 @@
 package io.github.chronicle.lastcouncil;
 
 import io.github.chronicle.core.server.ScenarioContentRuntime;
+import io.github.chronicle.core.death.DeathDefaults;
+import io.github.chronicle.core.death.DeathPolicy;
+import java.util.List;
+import java.util.UUID;
 import io.github.chronicle.lastcouncil.network.CouncilPayloads;
 import io.github.chronicle.lastcouncil.server.CouncilRuntime;
 import net.fabricmc.api.ModInitializer;
@@ -9,6 +13,10 @@ public final class LastCouncil implements ModInitializer {
     public static final String SCENARIO="last_council:scenario", MECHANICS="last_council:mechanics";
     @Override public void onInitialize(){
         ScenarioContentRuntime.registerScenario(SCENARIO,"The Last Council",MECHANICS);
+        DeathDefaults.register(SCENARIO, new DeathPolicy(DeathPolicy.Outcome.RESPAWN, List.of(
+                new DeathPolicy.Rule(UUID.nameUUIDFromBytes("last_council:banquet_poison".getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                        "Fatal banquet poisoning", DeathPolicy.Outcome.PERMANENT, DeathPolicy.Match.ALL,
+                        List.of(new DeathPolicy.Condition(DeathPolicy.Kind.CAUSE, List.of("last_council:banquet_poison"), 0))))));
         io.github.chronicle.lastcouncil.server.CouncilReplays.register();
         CouncilPayloads.register();
         io.github.chronicle.lastcouncil.network.RebellionPayloads.register();
@@ -25,6 +33,8 @@ public final class LastCouncil implements ModInitializer {
         io.github.chronicle.lastcouncil.network.ProceedingsPayloads.register();
         io.github.chronicle.lastcouncil.network.ElectionPayloads.register();
         CouncilRuntime.register();
+        io.github.chronicle.core.server.CountdownRuntime.allowManager(player ->
+                CouncilRuntime.active() && CouncilRuntime.isChancellor(player.getEntityWorld().getServer(), player.getUuid()));
         io.github.chronicle.lastcouncil.server.CouncilFixtures.register();
         io.github.chronicle.lastcouncil.server.CouncilCatalogueRuntime.register();
         io.github.chronicle.lastcouncil.server.CouncilContentEditorRuntime.register();

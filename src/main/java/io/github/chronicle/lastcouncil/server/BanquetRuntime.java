@@ -373,11 +373,14 @@ public final class BanquetRuntime {
         try {
             ready(r);
             flush(r);
-            BanquetState next = BanquetTransitions.eliminate(r.state, player.getUuid());
+            var death = io.github.chronicle.core.server.DeathRuntime.records(server).get(player.getUuid());
+            boolean permanent = death != null && death.outcome() == io.github.chronicle.core.death.DeathPolicy.Outcome.PERMANENT;
+            BanquetState next = permanent ? BanquetTransitions.eliminate(r.state, player.getUuid())
+                    : BanquetTransitions.clearFatalIllness(r.state, player.getUuid());
             r.store.save(next);
             r.state = next;
             clearSymptoms(r, player);
-            player.sendMessage(Text.literal("Your part in this Council has ended."), false);
+            if (permanent) player.sendMessage(Text.literal("Your part in this Council has ended."), false);
         } catch (Exception failure) {
             r.failed = true;
             hold(server, "A fatal poisoning needs operator recovery; preserve its records.");
