@@ -99,6 +99,14 @@ public final class BanquetTransitions {
         return new BanquetState(nextRevision(state), state.supplies(), illnesses, state.operations(), eliminated);
     }
 
+    /** A fatal illness has run its course, including when the configured death outcome permits return. */
+    public static BanquetState clearFatalIllness(BanquetState state, UUID actor) {
+        if (!state.illnesses().containsKey(actor)) return state;
+        Map<UUID, Illness> illnesses = new HashMap<>(state.illnesses());
+        illnesses.remove(actor);
+        return new BanquetState(nextRevision(state), state.supplies(), illnesses, state.operations(), state.eliminated());
+    }
+
     public static BanquetState advance(BanquetState state, long deltaTicks, Set<UUID> eligiblePlayers) {
         Objects.requireNonNull(state); Objects.requireNonNull(eligiblePlayers);
         if (deltaTicks < 0) throw new IllegalArgumentException("Negative time");
