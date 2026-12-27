@@ -1,5 +1,7 @@
 # The Last Council 0.4.2 upload preparation
 
+This repository also supports [independent automated publishing](../../AUTOMATED_RELEASES.md). Use [the release-note guidelines](../../RELEASE_NOTES.md) for the public version changelog.
+
 Use the existing project associated with https://github.com/Blunthorn-Modding/Chronicles-The-Last-Council. Preserve its project identity and license; do not create a duplicate project.
 
 - Channel: **Beta**; loader: **Fabric**; environment: **Client and server**.
