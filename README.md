@@ -18,6 +18,8 @@ New Council maps register ordinary respawn with a permanent-death rule for fatal
 
 The assigned Chancellor can use **Countdown** beside Close in Council proceedings or press **U** to open the shared timer controls. See [the countdown design](docs/work-packages/last-council/CHANCELLOR_COUNTDOWN_UI.md).
 
+[Automated releases](docs/AUTOMATED_RELEASES.md): publish this mod independently for both Minecraft targets. [Release-note guidelines](docs/RELEASE_NOTES.md).
+
 [Contribution workflow](CONTRIBUTING.md): use pull requests into `main` and delete merged branches.
 
 [Installing multiple companions](docs/SCENARIO_SELECTION.md): select the campaign before creating its world.
